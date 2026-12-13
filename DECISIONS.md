@@ -4,3 +4,4 @@
 - **USB static lighting first.** The vendor feature report has independent fixtures. DDC picture controls and continuous animation need separate hardware tests. No idle worker or background polling.
 - **Explicit preview and apply.** USB palette readback remains unverified. Keep the last successful request separate from a saved favorite. Theme changes send colors only after Sync.
 - **Exact hardware binding.** A unique matching display and controller plus an exact report descriptor are required. Reject unknown firmware layouts and recheck the open file descriptor before transmission.
+- **Live edits (0.2.0).** Supersedes preview and apply. Match the OpenDisplay Lenovo quick row with a swatch, brightness slider and inline HSV picker. Keep one USB operation in flight and retain only the latest drag position. Opening a picker is read-only. Saved palettes are local snapshots, independent of theme sync.

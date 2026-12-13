@@ -4,23 +4,24 @@
 
 Control the light strip behind your **Lenovo Legion Y34wz-30** from the Omarchy bar. Pick one color, edit six zones or follow your desktop theme. The palette icon sits beside Display and hides when the monitor disconnects.
 
-<img src="assets/theme.png" width="340" alt="Legion panel showing six Nord colors and RGB controls">
+<img src="assets/picker.png" width="340" alt="Spectrum with the inline picker open for Zone 2">
 
-*Panel preview with simulated USB access. Physical lighting on Linux still needs confirmation.*
+*Preview with sample colors. Changes are sent live. Opening the picker leaves the strip unchanged.*
 
 ## Start here
 
 | Goal | Action |
 | --- | --- |
 | Connect | Use USB-C with data, or HDMI/DisplayPort plus USB-B upstream. Route the USB hub to this computer. |
-| Set a color | Choose **Solid** or a palette. Select a swatch, adjust RGB and brightness, then **Apply**. |
-| Follow the desktop | Choose **Theme → Sync**. Apply a manual palette to stop following. |
-| Save a favorite | **Save** stores one palette and brightness. **Recall** loads the preview. |
-| Turn the strip off | Choose **Off → Apply**. Screen brightness stays unchanged. |
+| Set one color | Click the leftmost swatch beside brightness. Drag in the color field or enter six hex digits. |
+| Edit a zone | Click a numbered swatch. Use the palette icon to show or hide the presets and zones. |
+| Follow the desktop | Choose **Sync theme**. Select a preset or edit a color to stop following. |
+| Save a favorite | Open **Saved palettes**, enter a name and save. Click a saved row to restore its colors and brightness. |
+| Turn the strip off | Click the power icon. Screen brightness stays unchanged. |
 
 ## Install
 
-Tested with Omarchy 4.6.1 on x86-64 Linux. Requires Python 3.11+ and GNU coreutils.
+Tested with Omarchy 4.6.1 on ARM64 Linux. Requires Python 3.11+ and GNU coreutils.
 
 ```sh
 omarchy plugin add https://github.com/Guydada/omarchy-legion.git

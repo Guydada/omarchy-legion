@@ -107,27 +107,50 @@ def theme():
         return []
 
 
+def palette_name(value):
+    if not isinstance(value, str):
+        raise ValueError("name")
+    name = value.strip()
+    if not 1 <= len(name) <= 24 or not name.isprintable() or set("<>") & set(name):
+        raise ValueError("name")
+    return name
+
+
+def selection(colors, level, sync=False):
+    frame(colors, level)
+    return dict(colors=["#" + c.lstrip("#").lower() for c in
+                        (colors * 6 if len(colors) == 1 else colors)],
+                level=level, sync=sync)
+
+
 def read_state():
+    result = {"library": []}
     try:
         data = json.loads(STORE.read_text())
-        if not isinstance(data, dict):
-            return {}
-        result = {}
-        for key in ("last", "saved"):
-            item = data.get(key)
-            if not isinstance(item, dict):
-                continue
-            colors, level = item.get("colors"), item.get("level")
-            frame(colors, level)
-            result[key] = dict(colors=["#" + c.lstrip("#") for c in
-                                       (colors * 6 if len(colors) == 1 else colors)],
-                               level=level, sync=item.get("sync") is True and key == "last")
+    except FileNotFoundError:
         return result
-    except (OSError, ValueError):
-        return {}
+    if not isinstance(data, dict):
+        raise ValueError("state")
+    if "last" in data:
+        item = data["last"]
+        if not isinstance(item, dict):
+            raise ValueError("last")
+        result["last"] = selection(item.get("colors"), item.get("level"), item.get("sync") is True)
+    library = data.get("library", [])
+    # The original single favorite migrates on the next explicit save or edit.
+    if "library" not in data and isinstance(data.get("saved"), dict):
+        library = [dict(data["saved"], name="Favorite")]
+    if not isinstance(library, list) or len(library) > 32:
+        raise ValueError("library")
+    for item in library:
+        if not isinstance(item, dict):
+            raise ValueError("palette")
+        entry = selection(item.get("colors"), item.get("level"))
+        result["library"].append(dict(entry, name=palette_name(item.get("name"))))
+    return result
 
 
-def execute(action, colors, level):
+def execute(action, colors, level, name="Favorite"):
     if action == "status":
         return dict(status=device_status(), theme=theme(), **read_state())
     if action == "dry-run":
@@ -146,12 +169,20 @@ def execute(action, colors, level):
             colors = theme()
             if not colors:
                 return dict(status="noTheme")
-        report = frame(colors, level)
-        saving = action == "save"
-        status = "saved" if saving else send(report)
-        if status not in ("saved", "sent"):
-            return dict(status=status)
-        state["saved" if saving else "last"] = dict(colors=colors, level=level, sync=sync)
+        if action in ("save", "delete"):
+            name = palette_name(name)
+            library = [entry for entry in state["library"] if entry["name"] != name]
+            if action == "save":
+                if len(library) >= 32:
+                    return dict(status="full")
+                library.insert(0, dict(selection(colors, level), name=name))
+            state["library"] = library
+            status = "saved"
+        else:
+            status = send(frame(colors, level))
+            if status != "sent":
+                return dict(status=status)
+            state["last"] = selection(colors, level, sync)
         with tempfile.NamedTemporaryFile(dir=STORE.parent, mode="w", delete=False) as tmp:
             json.dump(state, tmp)
         os.replace(tmp.name, STORE)
@@ -160,12 +191,13 @@ def execute(action, colors, level):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["status", "dry-run", "apply", "theme", "save", "refresh"])
+    parser.add_argument("action", choices=["status", "dry-run", "apply", "theme", "save", "delete", "refresh"])
     parser.add_argument("level", type=int, nargs="?")
     parser.add_argument("colors", nargs="*")
+    parser.add_argument("--name", default="Favorite")
     args = parser.parse_args()
     try:
-        result = execute(args.action, args.colors, args.level)
+        result = execute(args.action, args.colors, args.level, args.name)
     except (OSError, ValueError):
         result = dict(status="error")
     print(json.dumps(result))

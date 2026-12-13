@@ -88,7 +88,7 @@ class Controller(unittest.TestCase):
         theme("#ffffaa")
         l.execute("refresh", [], None)
         self.assertEqual(send.call_count, 3)
-        self.assertEqual(l.read_state()["saved"]["level"], 80)
+        self.assertEqual(l.read_state()["library"][0]["level"], 80)
 
     @patch.object(l, "send", return_value="usb")
     def test_no_false_success(self, send):
@@ -138,3 +138,20 @@ class Controller(unittest.TestCase):
             self.assertEqual(l.execute("status", [], None)["status"], "unsupported")
             self.assertEqual(l.send(report), "unsupported")
         self.assertEqual(sent, [(0xc0a84806, report)])
+
+    @patch.object(l, "send", side_effect=AssertionError("unexpected USB write"))
+    def test_library(self, send):
+        l.STORE.write_text('{"saved":{"level":43,"colors":["#aabbcc"]}}')
+        self.assertEqual(l.read_state()["library"][0]["name"], "Favorite")
+        result = l.execute("save", ["#123456"], 22, " Moon ")
+        self.assertEqual([x["name"] for x in result["library"]], ["Moon", "Favorite"])
+        result = l.execute("save", ["#555555"], 11, "Moon")
+        self.assertEqual(len(result["library"]), 2)
+        self.assertEqual(result["library"][0]["level"], 11)
+        result = l.execute("delete", [], None, "Moon")
+        self.assertEqual(result["library"][0]["level"], 43)
+        self.assertEqual(l.execute("delete", [], None, "Moon"), result)
+        for bad in ["", "  ", "a" * 25, "<img>", "X\nY"]:
+            with self.assertRaises(ValueError):
+                l.execute("save", ["#ffffff"], 30, bad)
+        self.assertEqual(l.read_state()["library"], result["library"])

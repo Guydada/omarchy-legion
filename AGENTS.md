@@ -4,6 +4,7 @@ Start with [README](README.md) and [decisions](DECISIONS.md). The panel lives in
 
 ```sh
 scripts/check-invariants.py --self-test
+QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input tests
 omarchy plugin validate .
 udevadm verify udev/70-legion-lighting.rules
 python3 legion.py status

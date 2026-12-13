@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "guydada.legion",
   "name": "Legion",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "author": "Guydada",
   "description": "Six-zone USB lighting for the Lenovo Legion Y34wz-30",
   "kinds": ["bar-widget"],
