@@ -1,4 +1,4 @@
-<h1><img src="assets/legion-banner.svg" width="820" alt="Omarchy Legion — six-zone lighting for Lenovo Y34wz-30"></h1>
+<h1><img src="assets/legion-banner.svg" width="820" alt="Omarchy Legion — display controls for Lenovo Y34wz-30"></h1>
 
 [![Omarchy 4.6.1](https://img.shields.io/badge/Omarchy-4.6.1-81a1c1)](https://omarchy.org/) [![GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-a3be8c)](LICENSE)
 
@@ -40,7 +40,13 @@ sudo udevadm control --reload-rules
 
 Reconnect the upstream USB cable and select **Check USB**. If the KVM is on another computer, switch it back first. A successful send means Linux accepted the request. The strip has no verified color readback.
 
-If a plugin update leaves the previous panel visible, run `omarchy restart shell`.
+## Update
+
+```sh
+omarchy plugin update guydada.legion
+```
+
+If the previous panel is still visible, run `omarchy restart shell`.
 
 ## Credits
 

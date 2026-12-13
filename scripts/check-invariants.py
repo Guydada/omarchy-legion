@@ -90,7 +90,7 @@ def check_private(root: Path) -> tuple[str, str]:
 
 
 def check_controller(root: Path) -> tuple[str, str]:
-    if not (root / "tests/test_legion.py").is_file():
+    if not all((root / "tests" / f).is_file() for f in ("test_legion.py", "test_picture.py")):
         return "fail", "missing controller tests"
     result = run_cmd([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], cwd=root)
     if result.returncode or "Ran 0 tests" in result.stderr or "skipped=" in result.stderr:
