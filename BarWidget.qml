@@ -36,6 +36,24 @@ Panel {
   implicitHeight: visible ? icon.implicitHeight : 0
   Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
+  PictureState {
+    id: picture
+    onRequest: args => {
+      let script = decodeURIComponent(Qt.resolvedUrl("picture.py").toString().replace(/^file:\/\//, ""))
+      ddc.command = ["timeout", "-k", "1", "15", "python3", "-B", script].concat(args)
+      ddc.running = true
+    }
+  }
+  Process {
+    id: ddc
+    stdout: StdioCollector { id: response }
+    onExited: {
+      let data
+      try { data = JSON.parse(response.text) }
+      catch (err) { data = {status:"ddcError"} }
+      picture.finish(data)
+    }
+  }
   Lighting {
     id: lights
     onRequest: job => {
@@ -101,7 +119,7 @@ Panel {
       readonly property int gap: Style.space(6)
       readonly property var catalog: strings
       readonly property bool lighting: root.page === "lighting"
-      function readSettings() { settingsPanel.query() }
+      function readSettings() { picture.refresh() }
       readonly property bool ready: lights.connection === "ready"
       property bool expanded: true
       property bool libraryOpen: false
@@ -200,6 +218,7 @@ Panel {
       PanelSeparator {}
       PictureControls {
         id: settingsPanel
+        monitor: picture
         width: body.width
         visible: !body.lighting
         page: root.page

@@ -74,19 +74,23 @@ def read(*names):
     return result
 
 
-def control(key=None, value=None):
+def control(key=None, value=None, *, live=False, check=None):
     if not bound():
         return dict(status="unbound")
     if key is not None:
         allowed = range(101) if key in SLIDERS else OPTIONS.get(key, {})
         if type(value) is not int or value not in allowed:
             return dict(status="unavailable")
+        if live:
+            # The panel verifies the final value after movement stops.
+            ddc(*TARGET, "--noverify", "setvcp", CODES[key], str(value))
+            return dict(status="sent")
         current = read(key).get(key)
         if current not in allowed:
             return dict(status="unavailable")
         if current != value:
             ddc(*TARGET, "--verify", "setvcp", CODES[key], str(value))
-    values = read(*CODES)
+    values = read(*(check or CODES))
     status = "ok" if values else "unavailable"
     if key is not None and values.get(key) != value:
         status = "mismatch"
@@ -95,18 +99,23 @@ def control(key=None, value=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--live", action="store_true")
+    mode.add_argument("--read", nargs="+", choices=SLIDERS)
     parser.add_argument("key", nargs="?", choices=[*SLIDERS, *OPTIONS])
     parser.add_argument("value", nargs="?", type=int)
     args = parser.parse_args()
+    if (args.key is None) != (args.value is None) or (args.live and not args.key) or (args.read and args.key):
+        parser.error("select either a read or one setting and value")
     try:
         folder = STATE / "omarchy-legion"
         folder.mkdir(parents=True, exist_ok=True)
         with (folder / "picture.lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            response = control(args.key, args.value)
+            response = control(args.key, args.value, live=args.live, check=args.read)
     except FileNotFoundError:
         response = dict(status="missing")
     except (OSError, subprocess.TimeoutExpired):
         response = dict(status="ddcError")
     print(json.dumps(response))
-    raise SystemExit(response["status"] != "ok")
+    raise SystemExit(response["status"] not in ("ok", "sent"))

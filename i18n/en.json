@@ -67,7 +67,7 @@
   "gainNote": "RGB gain adjusts the screen. Some presets may lock these controls.",
   "overdrive": "Overdrive · Level %1",
   "reading": "Reading monitor…",
-  "checking": "Checking monitor response…",
+  "checking": "Updating monitor…",
   "ok": "DDC/CI connected",
   "refresh": "Read monitor settings",
   "unbound": "Could not identify one Legion display.",

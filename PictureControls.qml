@@ -1,7 +1,7 @@
-// Display-only reads on entry. The helper verifies every requested change and
-// supplies the new values, including dependencies between monitor modes.
+// Monitor controls stay interactive while PictureState sends edits.
+// PanelSlider emits moved for pointer motion and wheel ticks.
+// Release also fires for wheel ticks, so never submit twice.
 import QtQuick
-import Quickshell.Io
 import qs.Ui
 import qs.Commons
 import qs.Commons as Commons
@@ -11,42 +11,13 @@ Column {
   required property string page
   required property var bar
   required property var strings
-  readonly property string helper: decodeURIComponent(Qt.resolvedUrl("picture.py").toString().replace(/^file:\/\//, ""))
-  property var values: ({})
-  property string changing: ""
-  property int requested: 0
-  property var options: ({})
-  property string status: "reading"
-  readonly property bool busy: process.running
+  required property var monitor
+  readonly property var values: monitor.values
+  readonly property var options: monitor.options
   readonly property bool colorPage: page === "color"
   spacing: Style.space(12)
 
-  function query(key, value) {
-    if (busy) return
-    let args = ["timeout", "-k", "1", "15", "python3", "-B", helper]
-    changing = key || ""
-    if (key) {
-      requested = value
-      args.push(key, String(value))
-    }
-    status = key ? "checking" : "reading"
-    process.command = args
-    process.running = true
-  }
   function title(key) { return strings.t(key === "brightness" ? "screenBrightness" : key) }
-  Process {
-    id: process
-    stdout: StdioCollector { id: result }
-    onExited: {
-      let data
-      try { data = JSON.parse(result.text) }
-      catch (err) { data = {status:"ddcError"} }
-      view.values = data.values || {}
-      view.options = data.options || {}
-      view.changing = ""
-      view.status = data.status
-    }
-  }
   component Label: Text {
     textFormat: Text.PlainText
     font.family: Style.font.family
@@ -67,16 +38,15 @@ Column {
     Dropdown {
       id: dropdown
       width: Style.space(156)
-      enabled: !view.busy
       showLabel: false
       label: view.title(parent.modelData)
       // Dropdown assigns its own value on selection. Rebind after readback,
       // including when the monitor refuses a mode and returns the old value.
       Binding on value {
-        value: String(view.changing === setting.modelData ? view.requested : (view.values[setting.modelData] ?? ""))
+        value: String(view.values[setting.modelData] ?? "")
       }
       options: Object.keys(parent.choices).map(v => ({value:v, label:view.title(parent.choices[v])}))
-      onChanged: value => view.query(parent.modelData, Number(value))
+      onChanged: value => view.monitor.edit(parent.modelData, Number(value))
     }
   }
   component Level: Column {
@@ -101,20 +71,19 @@ Column {
       id: adjust
       width: parent.width
       bar: view.bar
-      enabled: !view.busy
       activeFocusOnTab: true
       Accessible.name: view.title(group.modelData)
       maximum: 100
       integer: true
       step: 1
-      value: view.changing === group.modelData ? view.requested : (view.values[group.modelData] ?? 0)
+      value: view.values[group.modelData] ?? 0
       knobColor: activeFocus ? Commons.Color.accent : Commons.Color.foreground
-      onReleased: v => { if (v !== value) view.query(group.modelData, Math.round(v)) }
+      onMoved: v => { if (v !== value) view.monitor.edit(group.modelData, Math.round(v)) }
       Keys.onPressed: event => {
         let key = Util.readingKey(event)
         if (key !== Qt.Key_Left && key !== Qt.Key_Right) return
         let next = Math.min(100, Math.max(0, value + (key === Qt.Key_Right ? 1 : -1)))
-        if (next !== value) view.query(group.modelData, next)
+        if (next !== value) view.monitor.edit(group.modelData, next)
         event.accepted = true
       }
     }
@@ -151,15 +120,15 @@ Column {
       wrapMode: Text.Wrap
       font.pixelSize: Style.font.caption
       opacity: 0.85
-      text: view.title(view.status)
+      text: view.title(view.monitor.status)
     }
     Button {
       id: retry
       focusable: true
-      enabled: !view.busy
       iconText: "󰑐"
       tooltipText: view.title("refresh")
-      onClicked: view.query()
+      enabled: !view.monitor.busy
+      onClicked: view.monitor.refresh()
     }
   }
 }

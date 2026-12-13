@@ -6,7 +6,7 @@ Control picture settings, screen color and six-zone lighting on your **Lenovo Le
 
 <img src="assets/picture.png" width="320" alt="Picture modes and monitor controls"> <img src="assets/color.png" width="320" alt="Screen color preset and RGB gains">
 
-Opening a tab only reads settings. Picture and Color send on selection or slider release, then check the monitor’s response. Lighting updates as you drag.
+Opening a tab only reads settings. Drag, scroll or use arrow keys to adjust sliders live. Mode selections apply immediately. Picture and Color check the monitor’s response after you pause.
 
 ## Start here
 

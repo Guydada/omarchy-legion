@@ -68,3 +68,21 @@ class Picture(unittest.TestCase):
         self.run.side_effect = [DETECT, READ, "", READ.replace("x09 x00 x01","x09 x00 x00")]
         self.assertEqual(p.control("hdr", 0)["status"], "ok")
         self.assertEqual(len(self.writes()), 2)
+
+    def test_live_write_is_bounded_and_does_not_rescan_settings(self):
+        for name, value in (("brightness", 101), ("volume", -1), ("input", 15), ("hdr", 2)):
+            self.assertEqual(p.control(name, value, live=True)["status"], "unavailable")
+        self.assertFalse(self.writes())
+        for key, code, value in (("brightness", "10", 89), ("hdr", "EF", 1)):
+            self.assertEqual(p.control(key, value, live=True)["status"], "sent")
+            self.assertEqual(self.writes()[-1][-4:], ("--noverify", "setvcp", code, str(value)))
+        self.assertFalse(any("getvcp" in c.args for c in self.run.call_args_list))
+        self.run.side_effect = lambda *args: DETECT + DETECT
+        self.assertEqual(p.control("brightness", 45, live=True)["status"], "unbound")
+        self.assertEqual(len(self.writes()), 2)
+
+    def test_read_only_touched_sliders(self):
+        result = p.control(check=["brightness", "volume"])
+        self.assertEqual(result["values"], {"brightness":76, "volume":0})
+        self.assertEqual(self.run.call_args.args[-4:], ("getvcp", "10", "62", "--brief"))
+        self.assertFalse(self.writes())

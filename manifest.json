@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "guydada.legion",
   "name": "Legion",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "author": "Guydada",
   "description": "Display settings and six-zone lighting for the Lenovo Legion Y34wz-30",
   "kinds": ["bar-widget"],
