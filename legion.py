@@ -36,17 +36,22 @@ def frame(colors, brightness):
     return report
 
 
-def discover(sys=Path("/sys"), dev=Path("/dev")):
-    displays = []
+def displays(sys=Path("/sys")):
+    matches = []
     for edid in (sys / "class/drm").glob("*/edid"):
         if (edid.parent / "status").read_text().strip() != "connected":
             continue
         data = edid.read_bytes()[:128]
         if (len(data) == 128 and sum(data) % 256 == 0 and
                 data[:12] == bytes.fromhex("00ffffffffffff0030aeb067")):
-            displays.append(edid.parent)
-    if len(displays) != 1:
-        return ("ambiguous" if displays else "absent"), None
+            matches.append(edid.parent)
+    return matches
+
+
+def discover(sys=Path("/sys"), dev=Path("/dev")):
+    connected = displays(sys)
+    if len(connected) != 1:
+        return ("ambiguous" if connected else "absent"), None
     devices = [p for p in (sys / "class/hidraw").glob("hidraw*")
                if "HID_ID=0003:000017EF:000010AC" in (p / "device/uevent").read_text().splitlines()]
     if len(devices) != 1:

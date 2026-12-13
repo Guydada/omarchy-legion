@@ -8,6 +8,7 @@ QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input tests
 omarchy plugin validate .
 udevadm verify udev/70-legion-lighting.rules
 python3 legion.py status
+python3 picture.py
 python3 legion.py dry-run 42 123456
 ```
 

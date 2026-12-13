@@ -2,17 +2,19 @@
 
 [![Omarchy 4.6.1](https://img.shields.io/badge/Omarchy-4.6.1-81a1c1)](https://omarchy.org/) [![GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-a3be8c)](LICENSE)
 
-Control the light strip behind your **Lenovo Legion Y34wz-30** from the Omarchy bar. Pick one color, edit six zones or follow your desktop theme. The palette icon sits beside Display and hides when the monitor disconnects.
+Control picture settings, screen color and six-zone lighting on your **Lenovo Legion Y34wz-30** from the Omarchy bar. The palette icon sits beside Display and hides when the monitor disconnects.
 
-<img src="assets/picker.png" width="340" alt="Spectrum with the inline picker open for Zone 2">
+<img src="assets/picture.png" width="320" alt="Picture modes and monitor controls"> <img src="assets/color.png" width="320" alt="Screen color preset and RGB gains">
 
-*Preview with sample colors. Changes are sent live. Opening the picker leaves the strip unchanged.*
+Opening a tab only reads settings. Picture and Color send on selection or slider release, then check the monitor’s response. Lighting updates as you drag.
 
 ## Start here
 
 | Goal | Action |
 | --- | --- |
-| Connect | Use USB-C with data, or HDMI/DisplayPort plus USB-B upstream. Route the USB hub to this computer. |
+| Picture | Select game mode, monitor HDR, dynamic contrast or scaling. Adjust screen brightness, contrast and speaker volume. |
+| Color | Select a preset or adjust RGB gain. Some modes lock individual controls. |
+| Connect lighting | Use USB-C with data, or HDMI/DisplayPort plus USB-B upstream. Route the USB hub to this computer. |
 | Set one color | Click the leftmost swatch beside brightness. Drag in the color field or enter six hex digits. |
 | Edit a zone | Click a numbered swatch. Use the palette icon to show or hide the presets and zones. |
 | Follow the desktop | Choose **Sync theme**. Select a preset or edit a color to stop following. |
@@ -21,7 +23,7 @@ Control the light strip behind your **Lenovo Legion Y34wz-30** from the Omarchy 
 
 ## Install
 
-Tested with Omarchy 4.6.1 on ARM64 Linux. Requires Python 3.11+ and GNU coreutils.
+Tested with Omarchy 4.6.1 on ARM64 Linux. Requires Python 3.11+ and GNU coreutils. Picture and Color use `ddcutil` (tested with 3.0.2) over the video cable. Enable DDC/CI in the monitor menu. USB is only needed for lighting.
 
 ```sh
 omarchy plugin add https://github.com/Guydada/omarchy-legion.git
@@ -38,6 +40,10 @@ sudo udevadm control --reload-rules
 
 Reconnect the upstream USB cable and select **Check USB**. If the KVM is on another computer, switch it back first. A successful send means Linux accepted the request. The strip has no verified color readback.
 
+If a plugin update leaves the previous panel visible, run `omarchy restart shell`.
+
 ## Credits
+
+Picture modes use [Lenovo’s model-specific tables](https://github.com/Guydada/OpenDisplay-Lenovo/blob/e8f79e3120af6156bcd9ee41cd14218d05d6370f/Providers/ExperimentalLifecycleProvider/Sources/LenovoPictureSetting.swift) and the [Linux register reference](https://github.com/Ferroman/lenovo-y34wz-cli/blob/28705fe98007a24f11d0eea9462b1c1228d02806/docs/reference.md).
 
 The [Linux controller](legion.py) and [test fixtures](tests/) adapt [OpenDisplay-Lenovo](https://github.com/Guydada/OpenDisplay-Lenovo/tree/e8f79e3120af6156bcd9ee41cd14218d05d6370f), a fork of [OpenDisplay](https://github.com/aquitaine/OpenDisplay). See [design decisions](DECISIONS.md) and [security](SECURITY.md).
