@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "guydada.legion",
+  "name": "Legion",
+  "version": "0.1.1",
+  "author": "Guydada",
+  "description": "Six-zone USB lighting for the Lenovo Legion Y34wz-30",
+  "kinds": ["bar-widget"],
+  "entryPoints": {"barWidget": "BarWidget.qml"},
+  "barWidget": {
+    "displayName": "Legion", "description": "Strip colors, brightness and theme sync",
+    "category": "System", "allowMultiple": false, "defaultSection": "right"
+  }
+}

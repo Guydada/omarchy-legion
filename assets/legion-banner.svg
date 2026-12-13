@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-labelledby="title">
+  <title id="title">Omarchy Legion — six-zone lighting for Lenovo Y34wz-30</title>
+  <defs>
+    <linearGradient id="panel" x2="1" y2="1">
+      <stop stop-color="#394557"/><stop offset="1" stop-color="#202734"/>
+    </linearGradient>
+    <linearGradient id="strip">
+      <stop stop-color="#bf616a"/><stop offset=".2" stop-color="#ebcb8b"/>
+      <stop offset=".4" stop-color="#a3be8c"/><stop offset=".6" stop-color="#88c0d0"/>
+      <stop offset=".8" stop-color="#81a1c1"/><stop offset="1" stop-color="#b48ead"/>
+    </linearGradient>
+    <filter id="halo" x="-50%" y="-150%" width="200%" height="400%">
+      <feGaussianBlur stdDeviation="23"/>
+    </filter>
+  </defs>
+  <rect width="1280" height="320" rx="20" fill="#202630"/>
+  <g font-family="DejaVu Sans, sans-serif">
+    <text x="66" y="92" fill="#88c0d0" font-family="monospace" font-size="22" letter-spacing="4">Y34WZ-30</text>
+    <text x="62" y="178" fill="#eceff4" font-size="75" font-weight="bold" letter-spacing="-3">Omarchy Legion</text>
+    <text x="66" y="238" fill="#c0c9d8" font-size="28">Six-zone lighting that follows your theme</text>
+  </g>
+  <path d="M995 210v46m-88 6 88-12 88 12" fill="none" stroke="#8492a5" stroke-width="9"/>
+  <path d="M795 54Q995 80 1195 54V220Q995 246 795 220Z" fill="url(#panel)" stroke="#8897ac" stroke-width="4"/>
+  <path d="M805 182Q995 211 1185 182" fill="none" stroke="url(#strip)" stroke-width="34" filter="url(#halo)"/>
+  <path d="M815 177Q995 206 1175 177" fill="none" stroke="url(#strip)" stroke-dasharray="56 5" stroke-width="11"/>
+</svg>
